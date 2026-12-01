@@ -4,36 +4,38 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#0b1020">
+<meta name="theme-color" content="#ffffff">
 <title>DQX 攻略進捗ボード</title>
 <style>
-:root{--bg:#0f1524;--panel:#18213a;--panel2:#1f2a48;--line:#2c3a60;--text:#e8ecf6;--muted:#93a0bf;--gold:#e8c35a;--ok:#3fb47a;--accent:#5b8cff}
+:root{--bg:#f4f6fb;--panel:#ffffff;--panel2:#eef2fa;--line:#dbe2ef;--text:#1f2a44;--muted:#6b7794;--gold:#9a6c00;--goldbg:#f5c542;--ok:#2e9e6a;--accent:#3a6df0;--hover:#e8efff;--group:#fff6dc;--empty:#c3cad9}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif;font-size:14px;padding-bottom:env(safe-area-inset-bottom)}
-a{color:#9db8ff}
-header{position:sticky;top:0;z-index:20;background:#0b1020ee;backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+a{color:var(--accent)}
+header{position:sticky;top:0;z-index:20;background:#ffffffee;backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top);box-shadow:0 1px 4px #1f2a440d}
 .bar{display:flex;align-items:center;gap:10px;padding:10px 16px;flex-wrap:wrap}
-.brand{color:var(--gold);font-weight:700;font-size:17px;text-decoration:none}
-.badge{font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
-.badge.firebase{color:#9fe0bd;border-color:#2e6b4c}
+.brand{color:var(--gold);font-weight:800;font-size:17px;text-decoration:none}
+.badge{font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted);background:var(--panel2)}
+.badge.firebase{color:#17704a;border-color:#a8dcc0;background:#e9f8f0}
 .tabs{display:flex;gap:2px;overflow-x:auto;padding:0 10px;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
-.tabs a{flex:none;color:var(--muted);text-decoration:none;padding:8px 12px;border-bottom:2px solid transparent;white-space:nowrap}
-.tabs a.on{color:var(--text);border-color:var(--gold)}
+.tabs a{flex:none;color:var(--muted);text-decoration:none;padding:8px 12px;border-bottom:3px solid transparent;white-space:nowrap}
+.tabs a.on{color:var(--text);border-color:var(--goldbg);font-weight:700}
 main{padding:16px;max-width:1400px;margin:0 auto}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:16px;box-shadow:0 1px 3px #1f2a440a}
 h2{margin:0 0 10px;font-size:16px}
 h2 a{color:inherit;text-decoration:none}
 h3{margin:14px 0 8px;font-size:14px;color:var(--gold)}
 .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
 .seg{display:inline-flex;flex-wrap:wrap;gap:4px}
-button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer}
-button:hover{border-color:#4a5e93}
+button{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer}
+button:hover{border-color:#a9b6d3;background:var(--hover)}
 button.on{background:var(--accent);border-color:var(--accent);color:#fff}
-button.primary{background:var(--gold);color:#222;border-color:var(--gold);font-weight:700}
-button.danger{color:#ff9a9a}
+button.primary{background:var(--goldbg);color:#3b2c00;border-color:#e0b232;font-weight:700}
+button.primary:hover{background:#f0b928}
+button.danger{color:#d23c3c}
 button.sm{padding:3px 8px;font-size:12px}
-input,select{background:#0d1426;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit;min-width:0}
+input,select{background:#fff;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit;min-width:0}
+input:focus,select:focus{outline:2px solid #3a6df055;border-color:var(--accent)}
 .tw{overflow:auto;border:1px solid var(--line);border-radius:8px;max-height:75vh}
 table.grid{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%}
 .grid th,.grid td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:6px 8px;text-align:center;vertical-align:middle}
@@ -41,24 +43,24 @@ table.grid{border-collapse:separate;border-spacing:0;width:max-content;min-width
 .grid thead th small{display:block;font-weight:400}
 .grid .sl{position:sticky;left:0;background:var(--panel);z-index:1;text-align:left;white-space:nowrap}
 .grid thead th.sl{z-index:3;background:var(--panel2)}
-.grid tr.group td{background:#222f52;text-align:left;font-weight:700;color:var(--gold);padding:5px 8px}
+.grid tr.group td{background:var(--group);text-align:left;font-weight:700;color:var(--gold);padding:5px 8px}
 .grid tr.group td span{position:sticky;left:8px}
 .cell{cursor:pointer;min-width:96px;max-width:200px}
-.cell:hover,.jc:hover{background:#26335a}
+.cell:hover,.jc:hover{background:var(--hover)}
 .chips{display:flex;flex-wrap:wrap;gap:3px;justify-content:center}
 .chip{display:inline-block;color:#fff;font-size:11px;padding:1px 6px;border-radius:4px;line-height:1.5;white-space:nowrap}
-.empty{color:#4e5b7e}
+.empty{color:var(--empty)}
 .jc{cursor:pointer;min-width:36px;font-weight:700;user-select:none}
-.jc.on{background:#1f5a3f;color:#b9f5d4}
+.jc.on{background:#dff5ea;color:#17704a}
 .jh{writing-mode:vertical-rl;letter-spacing:1px;font-size:12px}
-.prog{position:relative;height:20px;background:#0d1426;border-radius:5px;overflow:hidden;min-width:76px;text-align:center}
-.prog div{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#2a7d56,#3fb47a)}
+.prog{position:relative;height:20px;background:#e9edf5;border-radius:5px;overflow:hidden;min-width:76px;text-align:center}
+.prog div{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#7fd3a9,#3fb47a)}
 .prog span{position:relative;font-size:12px;line-height:20px}
-.prog.full div{background:linear-gradient(90deg,#b8902c,#e8c35a)}
-.prog.full span{color:#222;font-weight:700}
-.modal{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.prog.full div{background:linear-gradient(90deg,#f7d87a,#f5c542)}
+.prog.full span{color:#3b2c00;font-weight:700}
+.modal{position:fixed;inset:0;background:#1f2a4466;display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
 .hidden{display:none}
-.mbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;width:min(600px,100%);max-height:90vh;overflow:auto}
+.mbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;width:min(600px,100%);max-height:90vh;overflow:auto;box-shadow:0 10px 30px #1f2a4433}
 .jobgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px;margin:12px 0}
 .jobgrid button{text-align:left}
 .jobgrid button.on{background:var(--ok);border-color:var(--ok);color:#fff}
@@ -69,12 +71,26 @@ small{color:var(--muted)}
 .cat-edit{border:1px solid var(--line);border-radius:8px;padding:10px;margin:10px 0;background:var(--panel2)}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:760px){.cols{grid-template-columns:1fr} main{padding:10px}}
-.notice{border-left:3px solid var(--gold);padding:8px 12px;background:#1d2440;border-radius:4px;margin-bottom:12px}
-.dirty{color:var(--gold);font-weight:700}
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000d;color:#fff;padding:8px 14px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:60}
+.notice{border-left:4px solid var(--goldbg);padding:8px 12px;background:#fff8e6;border-radius:4px;margin-bottom:12px}
+.dirty{color:#c07a00;font-weight:700}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1f2a44e6;color:#fff;padding:8px 14px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:60}
 #toast.show{opacity:1}
 .landing{max-width:480px;margin:60px auto}
 .landing .row{margin:10px 0}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.form-grid label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+.wish{border:1px solid var(--line);border-radius:10px;margin-bottom:12px;overflow:hidden}
+.wish-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;background:var(--group)}
+.wish-h b{color:var(--gold)}
+.cnt{background:var(--accent);color:#fff;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:700}
+.wish-cover{padding:6px 12px;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.who{display:grid;grid-template-columns:minmax(90px,140px) 1fr auto;gap:8px;align-items:center;padding:7px 12px;border-top:1px solid var(--line)}
+.who:first-of-type{border-top:0}
+.who .chips{justify-content:flex-start}
+.who .note{font-size:12px;color:var(--muted);grid-column:2}
+.tag{font-size:11px;border-radius:4px;padding:0 6px;background:#e9f8f0;color:#17704a;border:1px solid #a8dcc0;margin-left:4px}
+.who>button{justify-self:end;align-self:start}
+@media(max-width:560px){.who{grid-template-columns:1fr auto}.who>button{grid-column:2;grid-row:1}.who .chips,.who .note{grid-column:1/-1}}
 </style>
 <!-- Firebase の設定（未設定ならこのブラウザ内だけに保存するローカルモードで動きます） -->
 <script src="firebase-config.js"></script>
@@ -141,7 +157,7 @@ function createLocalStore() {
       if (jobs.length) m.clears[k] = jobs; else delete m.clears[k];
       save();
     },
-    async importAll(d) { data = { config: d.config, members: d.members.map(m => ({ id: m.id || uid(), name: m.name, order: m.order ?? Date.now(), clears: m.clears || {} })) }; save(); }
+    async importAll(d) { data = { config: d.config, members: d.members.map(m => ({ id: m.id || uid(), name: m.name, order: m.order ?? Date.now(), clears: m.clears || {}, wishes: m.wishes || [] })) }; save(); }
   };
 }
 
@@ -175,7 +191,7 @@ async function createFirebaseStore(cfg, roomId) {
       const b = fs.writeBatch(db);
       b.set(roomRef, { config: d.config }, { merge: true });
       members.forEach(m => b.delete(mref(m.id)));
-      d.members.forEach(m => b.set(mref(m.id || uid()), { name: m.name, order: m.order ?? Date.now(), clears: m.clears || {} }));
+      d.members.forEach(m => b.set(mref(m.id || uid()), { name: m.name, order: m.order ?? Date.now(), clears: m.clears || {}, wishes: m.wishes || [] }));
       await b.commit();
     }
   };
@@ -187,7 +203,7 @@ let store, roomId = null;
 const catUI = id => (state.ui[id] ??= { lv: 'all', mode: 'member', member: null });
 const key = (c, b, l) => `${c}_${b}_${l}`;
 const jobsOf = (m, k) => (m.clears && m.clears[k]) || [];
-const jobInfo = () => { const n = state.config.jobs.length; return Object.fromEntries(state.config.jobs.map((j, i) => [j.id, { ...j, i, color: `hsl(${Math.round(i * 360 / n)} 55% 40%)` }])); };
+const jobInfo = () => { const n = state.config.jobs.length; return Object.fromEntries(state.config.jobs.map((j, i) => [j.id, { ...j, i, color: `hsl(${Math.round(i * 137.5) % 360} 58% 42%)` }])); };
 const chip = j => `<span class="chip" style="background:${j.color}" title="${esc(j.name)}">${esc(j.short || j.name)}</span>`;
 const route = () => { const p = location.hash.slice(1).split('/').filter(Boolean); return p.length ? { page: p[0], id: p[1] } : { page: 'home' }; };
 const prog = (n, t) => `<div class="prog ${t && n >= t ? 'full' : ''}"><div style="width:${t ? Math.round(n / t * 100) : 0}%"></div><span>${n}/${t}</span></div>`;
@@ -203,7 +219,86 @@ function render() {
   renderTop(r);
   if (r.page === 'c') { const cat = state.config.categories.find(c => c.id === r.id); if (cat) { renderCategory(cat); renderModal(); return; } }
   if (r.page === 'settings') { renderSettings(); return; }
+  if (r.page === 'wish') { renderWish(); return; }
   renderHome();
+}
+
+// ---------- やりたいボード ----------
+const sortJobs = ids => { const o = state.config.jobs.map(j => j.id); return [...new Set(ids)].filter(id => o.includes(id)).sort((a, b) => o.indexOf(a) - o.indexOf(b)); };
+function wishForm() {
+  const { config, members } = state;
+  const f = (state.wf ??= { m: '', cat: '', boss: '', lv: '', jobs: [], note: '' });
+  if (!members.some(m => m.id === f.m)) f.m = members[0]?.id || '';
+  let cat = config.categories.find(c => c.id === f.cat);
+  if (!cat) { cat = config.categories[0]; f.cat = cat?.id || ''; }
+  if (cat && !cat.bosses.some(b => b.id === f.boss)) f.boss = cat.bosses[0]?.id || '';
+  if (cat && !cat.levels.some(l => l.id === f.lv)) f.lv = cat.levels[0]?.id || '';
+  return { f, cat };
+}
+function loadExistingWish() {
+  const f = state.wf, m = state.members.find(x => x.id === f.m);
+  const w = (m?.wishes || []).find(x => x.k === key(f.cat, f.boss, f.lv));
+  if (w) { f.jobs = [...w.jobs]; f.note = w.note || ''; } else { f.note = ''; }
+}
+function renderWish() {
+  const { config, members } = state;
+  if (!members.length) { $app.innerHTML = `<div class="card notice">まだメンバーがいません。<a href="#/settings">設定</a>からメンバーを追加してください。</div>`; return; }
+  if (!config.categories.some(c => c.bosses.length && c.levels.length)) { $app.innerHTML = `<div class="card notice">ボスが未登録です。<a href="#/settings">設定</a>から追加してください。</div>`; return; }
+  const { f, cat } = wishForm();
+  const J = jobInfo();
+  const k = key(f.cat, f.boss, f.lv);
+  const me = members.find(x => x.id === f.m);
+  const exists = (me?.wishes || []).some(w => w.k === k);
+  const opt = (list, v) => list.map(x => `<option value="${x.id}" ${x.id === v ? 'selected' : ''}>${esc(x.name)}</option>`).join('');
+
+  const form = `<div class="card"><h2>🙋 直近でやりたいボスを登録</h2>
+    <div class="form-grid">
+      <label>メンバー<select data-action-change="wf" data-f="m">${opt(members, f.m)}</select></label>
+      <label>コンテンツ<select data-action-change="wf" data-f="cat">${opt(config.categories, f.cat)}</select></label>
+      <label>ボス<select data-action-change="wf" data-f="boss">${opt(cat.bosses, f.boss)}</select></label>
+      <label>難易度<select data-action-change="wf" data-f="lv">${opt(cat.levels, f.lv)}</select></label>
+    </div>
+    <div class="row" style="margin-top:10px"><span class="muted">参加できる職業（複数選択可）</span>
+      <button class="sm" data-action="wfAll" data-v="1">全選択</button><button class="sm" data-action="wfAll" data-v="0">クリア</button></div>
+    <div class="jobgrid">${config.jobs.map(j => `<button class="${f.jobs.includes(j.id) ? 'on' : ''}" data-action="wfJob" data-j="${j.id}">${f.jobs.includes(j.id) ? '✓ ' : ''}${esc(j.name)}</button>`).join('')}</div>
+    <div class="row"><input class="grow" id="wfNote" maxlength="100" value="${esc(f.note)}" placeholder="ひとこと（例：平日22時以降OK／初見です／サポ討伐済み）">
+      <button class="primary" data-action="wishAdd">${exists ? '更新する' : '登録する'}</button></div>
+    ${exists ? '<small>このボス・難易度は登録済みです。内容を変えて「更新する」で上書きします。</small>' : ''}</div>`;
+
+  // 一覧
+  const flt = state.wishFilter || 'all';
+  const groups = new Map();
+  members.forEach(m => (m.wishes || []).forEach(w => {
+    const [c, b, l] = w.k.split('_');
+    if (flt !== 'all' && c !== flt) return;
+    const ct = config.categories.find(x => x.id === c), bs = ct?.bosses.find(x => x.id === b), lv = ct?.levels.find(x => x.id === l);
+    if (!ct || !bs || !lv) return;
+    if (!groups.has(w.k)) groups.set(w.k, { ct, bs, lv, items: [] });
+    groups.get(w.k).items.push({ m, w });
+  }));
+  const list = [...groups.entries()].sort((a, b) => b[1].items.length - a[1].items.length || Math.max(...b[1].items.map(x => x.w.at || 0)) - Math.max(...a[1].items.map(x => x.w.at || 0)));
+  const fmt = t => { if (!t) return ''; const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()}`; };
+
+  const listHtml = list.map(([gk, g]) => {
+    const cover = {}; g.items.forEach(({ w }) => w.jobs.forEach(j => cover[j] = (cover[j] || 0) + 1));
+    const coverChips = Object.keys(cover).map(id => J[id]).filter(Boolean).sort((a, b) => a.i - b.i)
+      .map(j => `${chip(j)}${cover[j.id] > 1 ? `<small>×${cover[j.id]}</small>` : ''}`).join(' ');
+    return `<div class="wish"><div class="wish-h"><span class="cnt">${g.items.length}人</span><b>${esc(g.bs.name)}</b><span>${esc(g.lv.name)}</span><small>${esc(g.ct.name)}</small></div>
+      <div class="wish-cover">出せる職業：${coverChips || '—'}</div>
+      ${g.items.map(({ m, w }) => {
+        const cleared = jobsOf(m, gk).length;
+        return `<div class="who"><div><b>${esc(m.name)}</b>${cleared ? '<span class="tag">クリア済</span>' : ''}<br><small>${fmt(w.at)}</small></div>
+        <div class="chips">${w.jobs.map(id => J[id]).filter(Boolean).sort((a, b) => a.i - b.i).map(chip).join('')}</div>
+        <button class="sm danger" data-action="wishDel" data-m="${m.id}" data-id="${w.id}" title="取り消す">✕</button>
+        ${w.note ? `<div class="note">💬 ${esc(w.note)}</div>` : ''}</div>`;
+      }).join('')}</div>`;
+  }).join('') || '<p class="muted">まだ登録がありません。</p>';
+
+  const filterBar = `<div class="toolbar"><div class="seg"><button class="sm ${flt === 'all' ? 'on' : ''}" data-action="wishFilter" data-v="all">すべて</button>
+    ${config.categories.map(c => `<button class="sm ${flt === c.id ? 'on' : ''}" data-action="wishFilter" data-v="${c.id}">${esc(c.name)}</button>`).join('')}</div></div>`;
+
+  $app.innerHTML = form + `<div class="card"><h2>みんなのやりたい</h2>${filterBar}${listHtml}
+    <small>人数の多い順に並びます。「出せる職業」はその募集に集まったメンバーが出せる職業の一覧です（×は出せる人数）。</small></div>`;
 }
 
 function renderTop(r) {
@@ -211,6 +306,7 @@ function renderTop(r) {
   $top.innerHTML = `<div class="bar"><a href="#/" class="brand">${esc(c.title)}</a>
     <span class="badge ${store.mode}">${store.mode === 'firebase' ? '共有中 · ' + esc(roomId) : 'ローカル保存（共有なし）'}</span></div>
     <nav class="tabs"><a href="#/" class="${r.page === 'home' ? 'on' : ''}">ホーム</a>
+    <a href="#/wish" class="${r.page === 'wish' ? 'on' : ''}">🙋 やりたい</a>
     ${c.categories.map(x => `<a href="#/c/${x.id}" class="${r.page === 'c' && r.id === x.id ? 'on' : ''}">${esc(x.name)}</a>`).join('')}
     <a href="#/settings" class="${r.page === 'settings' ? 'on' : ''}">⚙ 設定</a></nav>`;
 }
@@ -384,6 +480,22 @@ document.addEventListener('click', async e => {
       await setJobs(m.id, state.modal.k, cur.includes(d.j) ? cur.filter(x => x !== d.j) : [...cur, d.j]); break; }
     case 'mclear': await setJobs(state.modal.m, state.modal.k, []); break;
     case 'mclose': state.modal = null; renderModal(); break;
+    case 'wfJob': { const f = state.wf; f.jobs = f.jobs.includes(d.j) ? f.jobs.filter(x => x !== d.j) : [...f.jobs, d.j]; renderWish(); break; }
+    case 'wfAll': state.wf.jobs = d.v === '1' ? state.config.jobs.map(j => j.id) : []; renderWish(); break;
+    case 'wishFilter': state.wishFilter = d.v; renderWish(); break;
+    case 'wishAdd': {
+      const f = state.wf, m = state.members.find(x => x.id === f.m); if (!m) return;
+      if (!f.jobs.length) return toast('参加できる職業を1つ以上選んでください');
+      const k = key(f.cat, f.boss, f.lv);
+      const ws = (m.wishes || []).filter(w => w.k !== k);
+      ws.push({ id: uid(), k, jobs: sortJobs(f.jobs), note: (f.note || '').trim().slice(0, 100), at: Date.now() });
+      m.wishes = ws; render();
+      await run(store.updateMember(m.id, { wishes: ws }), '登録しました'); break; }
+    case 'wishDel': {
+      const m = state.members.find(x => x.id === d.m); if (!m) return;
+      if (!confirm(`${m.name} のこの登録を取り消しますか？`)) return;
+      const ws = (m.wishes || []).filter(w => w.id !== d.id); m.wishes = ws; render();
+      await run(store.updateMember(m.id, { wishes: ws }), '取り消しました'); break; }
     case 'tog': { const m = state.members.find(x => x.id === d.m); const cur = jobsOf(m, d.k);
       await setJobs(d.m, d.k, cur.includes(d.j) ? cur.filter(x => x !== d.j) : [...cur, d.j]); break; }
     case 'addMember': { const inp = document.getElementById('newMember'); const name = inp.value.trim(); if (!name) return;
@@ -418,7 +530,9 @@ document.addEventListener('click', async e => {
 });
 
 document.addEventListener('input', e => {
-  const t = e.target, b = t.dataset.bind; if (!b || !state.draft) return;
+  const t = e.target;
+  if (t.id === 'wfNote' && state.wf) { state.wf.note = t.value; return; }
+  const b = t.dataset.bind; if (!b || !state.draft) return;
   const p = b.split('.'); let o = state.draft;
   const map = { cat: 'categories', job: 'jobs' };
   for (let n = 0; n < p.length - 1; n++) o = o[map[p[n]] || p[n]];
@@ -438,6 +552,11 @@ document.addEventListener('change', async e => {
   }
   const a = t.dataset.actionChange;
   if (a === 'pickMember') { catUI(t.dataset.cat).member = t.value; render(); }
+  if (a === 'wf') {
+    const f = state.wf; f[t.dataset.f] = t.value;
+    if (t.dataset.f === 'cat') { f.boss = ''; f.lv = ''; wishForm(); }
+    loadExistingWish(); renderWish();
+  }
   if (a === 'renameMember') { const name = t.value.trim(); if (name) await run(store.updateMember(t.dataset.m, { name })); }
 });
 
@@ -445,6 +564,7 @@ document.addEventListener('focusout', () => setTimeout(() => { if (state.pending
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && state.modal) { state.modal = null; renderModal(); }
   if (e.key === 'Enter' && e.target.id === 'newMember') document.querySelector('[data-action="addMember"]').click();
+  if (e.key === 'Enter' && e.target.id === 'wfNote') document.querySelector('[data-action="wishAdd"]').click();
   if (e.key === 'Enter' && e.target.id === 'joinId') document.querySelector('[data-action="joinRoom"]').click();
 });
 $modal.addEventListener('click', e => { if (e.target === $modal) { state.modal = null; renderModal(); } });
