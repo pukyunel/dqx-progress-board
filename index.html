@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b1020">
+<title>DQX 攻略進捗ボード</title>
+<style>
+:root{--bg:#0f1524;--panel:#18213a;--panel2:#1f2a48;--line:#2c3a60;--text:#e8ecf6;--muted:#93a0bf;--gold:#e8c35a;--ok:#3fb47a;--accent:#5b8cff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif;font-size:14px;padding-bottom:env(safe-area-inset-bottom)}
+a{color:#9db8ff}
+header{position:sticky;top:0;z-index:20;background:#0b1020ee;backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.bar{display:flex;align-items:center;gap:10px;padding:10px 16px;flex-wrap:wrap}
+.brand{color:var(--gold);font-weight:700;font-size:17px;text-decoration:none}
+.badge{font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.badge.firebase{color:#9fe0bd;border-color:#2e6b4c}
+.tabs{display:flex;gap:2px;overflow-x:auto;padding:0 10px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs a{flex:none;color:var(--muted);text-decoration:none;padding:8px 12px;border-bottom:2px solid transparent;white-space:nowrap}
+.tabs a.on{color:var(--text);border-color:var(--gold)}
+main{padding:16px;max-width:1400px;margin:0 auto}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:16px}
+h2{margin:0 0 10px;font-size:16px}
+h2 a{color:inherit;text-decoration:none}
+h3{margin:14px 0 8px;font-size:14px;color:var(--gold)}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px}
+button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer}
+button:hover{border-color:#4a5e93}
+button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+button.primary{background:var(--gold);color:#222;border-color:var(--gold);font-weight:700}
+button.danger{color:#ff9a9a}
+button.sm{padding:3px 8px;font-size:12px}
+input,select{background:#0d1426;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit;min-width:0}
+.tw{overflow:auto;border:1px solid var(--line);border-radius:8px;max-height:75vh}
+table.grid{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%}
+.grid th,.grid td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:6px 8px;text-align:center;vertical-align:middle}
+.grid thead th{position:sticky;top:0;background:var(--panel2);z-index:2;font-weight:600;white-space:nowrap}
+.grid thead th small{display:block;font-weight:400}
+.grid .sl{position:sticky;left:0;background:var(--panel);z-index:1;text-align:left;white-space:nowrap}
+.grid thead th.sl{z-index:3;background:var(--panel2)}
+.grid tr.group td{background:#222f52;text-align:left;font-weight:700;color:var(--gold);padding:5px 8px}
+.grid tr.group td span{position:sticky;left:8px}
+.cell{cursor:pointer;min-width:96px;max-width:200px}
+.cell:hover,.jc:hover{background:#26335a}
+.chips{display:flex;flex-wrap:wrap;gap:3px;justify-content:center}
+.chip{display:inline-block;color:#fff;font-size:11px;padding:1px 6px;border-radius:4px;line-height:1.5;white-space:nowrap}
+.empty{color:#4e5b7e}
+.jc{cursor:pointer;min-width:36px;font-weight:700;user-select:none}
+.jc.on{background:#1f5a3f;color:#b9f5d4}
+.jh{writing-mode:vertical-rl;letter-spacing:1px;font-size:12px}
+.prog{position:relative;height:20px;background:#0d1426;border-radius:5px;overflow:hidden;min-width:76px;text-align:center}
+.prog div{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#2a7d56,#3fb47a)}
+.prog span{position:relative;font-size:12px;line-height:20px}
+.prog.full div{background:linear-gradient(90deg,#b8902c,#e8c35a)}
+.prog.full span{color:#222;font-weight:700}
+.modal{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.hidden{display:none}
+.mbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;width:min(600px,100%);max-height:90vh;overflow:auto}
+.jobgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px;margin:12px 0}
+.jobgrid button{text-align:left}
+.jobgrid button.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.row{display:flex;gap:6px;align-items:center;margin:4px 0;flex-wrap:wrap}
+.row input.grow{flex:1;min-width:120px}
+.muted{color:var(--muted)}
+small{color:var(--muted)}
+.cat-edit{border:1px solid var(--line);border-radius:8px;padding:10px;margin:10px 0;background:var(--panel2)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:760px){.cols{grid-template-columns:1fr} main{padding:10px}}
+.notice{border-left:3px solid var(--gold);padding:8px 12px;background:#1d2440;border-radius:4px;margin-bottom:12px}
+.dirty{color:var(--gold);font-weight:700}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000d;color:#fff;padding:8px 14px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:60}
+#toast.show{opacity:1}
+.landing{max-width:480px;margin:60px auto}
+.landing .row{margin:10px 0}
+</style>
+<!-- Firebase の設定（未設定ならこのブラウザ内だけに保存するローカルモードで動きます） -->
+<script src="firebase-config.js"></script>
+</head>
+<body>
+<header id="top"></header>
+<main id="app"><p class="muted">読み込み中…</p></main>
+<div id="modal" class="modal hidden"></div>
+<div id="toast"></div>
+
+<script type="module">
+const FB_VER = '10.12.2';
+const $app = document.getElementById('app');
+const $top = document.getElementById('top');
+const $modal = document.getElementById('modal');
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Math.random().toString(36).slice(2, 10).replace(/[^a-z0-9]/g, '') || ('x' + Date.now());
+const roomIdGen = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), b => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('');
+const clone = o => JSON.parse(JSON.stringify(o));
+
+// ---------- 初期データ（設定画面で自由に編集できます） ----------
+const JOBS = [
+  ['senshi','戦士','戦'],['soryo','僧侶','僧'],['mahou','魔法使い','魔'],['butou','武闘家','武'],
+  ['touzoku','盗賊','盗'],['tabigei','旅芸人','旅'],['batoma','バトルマスター','バ'],['para','パラディン','パ'],
+  ['mahousen','魔法戦士','魔戦'],['ranger','レンジャー','レ'],['kenja','賢者','賢'],['sta','スーパースター','ス'],
+  ['mamono','まもの使い','ま'],['dougu','どうぐ使い','ど'],['odoriko','踊り子','踊'],['uranai','占い師','占'],
+  ['tenchi','天地雷鳴士','天'],['asobi','遊び人','遊'],['death','デスマスター','デ'],['maken','魔剣士','剣'],
+  ['kaizoku','海賊','海'],['guardian','ガーディアン','ガ'],['ryujutsu','竜術士','竜']
+].map(([id, name, short]) => ({ id, name, short }));
+const L = (...n) => n.map((name, i) => ({ id: 'l' + (i + 1), name }));
+const B = (...n) => n.map((name, i) => ({ id: 'b' + (i + 1), name }));
+const DEFAULT_CONFIG = {
+  title: 'DQX 攻略進捗ボード',
+  jobs: JOBS,
+  categories: [
+    { id: 'seishugo', name: '聖守護者の闘戦記', levels: L('I', 'II', 'III', 'IV'),
+      bosses: B('レグナード', 'ダークキング', 'メイヴ', 'ダイダルモス', 'ガルドドン', 'スコルパイド', 'ジェルザーク', 'レギルラッゾ&ローガスト') },
+    { id: 'tokoyami', name: '常闇の聖戦', levels: L('Lv1', 'Lv2', 'Lv3', 'Lv4'),
+      bosses: B('レグナード', 'ダークキング', 'メイヴ') }
+  ]
+};
+
+// ---------- 保存先：ローカル ----------
+function createLocalStore() {
+  const K = 'dqx-progress-board-v1';
+  let data = null;
+  try { data = JSON.parse(localStorage.getItem(K)); } catch {}
+  if (!data || !data.config) data = { config: clone(DEFAULT_CONFIG), members: [] };
+  const ls = [];
+  const snap = () => clone({ config: data.config, members: [...data.members].sort((a, b) => a.order - b.order) });
+  const save = () => { try { localStorage.setItem(K, JSON.stringify(data)); } catch {} ls.forEach(f => f(snap())); };
+  const find = id => data.members.find(m => m.id === id);
+  return {
+    mode: 'local',
+    subscribe(f) { ls.push(f); f(snap()); },
+    async saveConfig(c) { data.config = clone(c); save(); },
+    async addMember(name) { data.members.push({ id: uid(), name, order: Date.now(), clears: {} }); save(); },
+    async updateMember(id, p) { const m = find(id); if (m) { Object.assign(m, p); save(); } },
+    async deleteMember(id) { data.members = data.members.filter(m => m.id !== id); save(); },
+    async setClear(id, k, jobs) {
+      const m = find(id); if (!m) return;
+      m.clears = m.clears || {};
+      if (jobs.length) m.clears[k] = jobs; else delete m.clears[k];
+      save();
+    },
+    async importAll(d) { data = { config: d.config, members: d.members.map(m => ({ id: m.id || uid(), name: m.name, order: m.order ?? Date.now(), clears: m.clears || {} })) }; save(); }
+  };
+}
+
+// ---------- 保存先：Firebase（全員で共有） ----------
+async function createFirebaseStore(cfg, roomId) {
+  const { initializeApp } = await import(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-app.js`);
+  const fs = await import(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-firestore.js`);
+  const db = fs.getFirestore(initializeApp(cfg));
+  const roomRef = fs.doc(db, 'rooms', roomId);
+  const memCol = fs.collection(roomRef, 'members');
+  const mref = id => fs.doc(memCol, id);
+  let config = null, members = [], gotMembers = false;
+  const ls = [];
+  const emit = () => { if (config && gotMembers) ls.forEach(f => f({ config, members })); };
+  const s = await fs.getDoc(roomRef);
+  if (!s.exists()) await fs.setDoc(roomRef, { config: DEFAULT_CONFIG, createdAt: fs.serverTimestamp() });
+  fs.onSnapshot(roomRef, d => { config = d.data()?.config || clone(DEFAULT_CONFIG); emit(); }, e => toast('読み込みエラー: ' + e.message));
+  fs.onSnapshot(memCol, q => {
+    members = q.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+    gotMembers = true; emit();
+  }, e => toast('読み込みエラー: ' + e.message));
+  return {
+    mode: 'firebase',
+    subscribe(f) { ls.push(f); emit(); },
+    saveConfig: c => fs.updateDoc(roomRef, { config: c, updatedAt: fs.serverTimestamp() }),
+    addMember: name => fs.setDoc(mref(uid()), { name, order: Date.now(), clears: {} }),
+    updateMember: (id, p) => fs.updateDoc(mref(id), p),
+    deleteMember: id => fs.deleteDoc(mref(id)),
+    setClear: (id, k, jobs) => fs.updateDoc(mref(id), { ['clears.' + k]: jobs.length ? jobs : fs.deleteField() }),
+    async importAll(d) {
+      const b = fs.writeBatch(db);
+      b.set(roomRef, { config: d.config }, { merge: true });
+      members.forEach(m => b.delete(mref(m.id)));
+      d.members.forEach(m => b.set(mref(m.id || uid()), { name: m.name, order: m.order ?? Date.now(), clears: m.clears || {} }));
+      await b.commit();
+    }
+  };
+}
+
+// ---------- 状態 ----------
+const state = { config: null, members: [], ui: {}, modal: null, draft: null, dirty: false, pending: false };
+let store, roomId = null;
+const catUI = id => (state.ui[id] ??= { lv: 'all', mode: 'member', member: null });
+const key = (c, b, l) => `${c}_${b}_${l}`;
+const jobsOf = (m, k) => (m.clears && m.clears[k]) || [];
+const jobInfo = () => { const n = state.config.jobs.length; return Object.fromEntries(state.config.jobs.map((j, i) => [j.id, { ...j, i, color: `hsl(${Math.round(i * 360 / n)} 55% 40%)` }])); };
+const chip = j => `<span class="chip" style="background:${j.color}" title="${esc(j.name)}">${esc(j.short || j.name)}</span>`;
+const route = () => { const p = location.hash.slice(1).split('/').filter(Boolean); return p.length ? { page: p[0], id: p[1] } : { page: 'home' }; };
+const prog = (n, t) => `<div class="prog ${t && n >= t ? 'full' : ''}"><div style="width:${t ? Math.round(n / t * 100) : 0}%"></div><span>${n}/${t}</span></div>`;
+
+function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2400); }
+const editing = () => { const a = document.activeElement; return a && $app.contains(a) && a.matches('input,select,textarea'); };
+
+// ---------- 描画 ----------
+function render() {
+  if (!state.config) return;
+  document.title = state.config.title || 'DQX 攻略進捗ボード';
+  const r = route();
+  renderTop(r);
+  if (r.page === 'c') { const cat = state.config.categories.find(c => c.id === r.id); if (cat) { renderCategory(cat); renderModal(); return; } }
+  if (r.page === 'settings') { renderSettings(); return; }
+  renderHome();
+}
+
+function renderTop(r) {
+  const c = state.config;
+  $top.innerHTML = `<div class="bar"><a href="#/" class="brand">${esc(c.title)}</a>
+    <span class="badge ${store.mode}">${store.mode === 'firebase' ? '共有中 · ' + esc(roomId) : 'ローカル保存（共有なし）'}</span></div>
+    <nav class="tabs"><a href="#/" class="${r.page === 'home' ? 'on' : ''}">ホーム</a>
+    ${c.categories.map(x => `<a href="#/c/${x.id}" class="${r.page === 'c' && r.id === x.id ? 'on' : ''}">${esc(x.name)}</a>`).join('')}
+    <a href="#/settings" class="${r.page === 'settings' ? 'on' : ''}">⚙ 設定</a></nav>`;
+}
+
+function renderHome() {
+  const { config, members } = state;
+  if (!members.length) {
+    $app.innerHTML = `<div class="card notice">まだメンバーがいません。<a href="#/settings">設定</a>からメンバーを追加してください。</div>`;
+    return;
+  }
+  $app.innerHTML = config.categories.map(cat => {
+    const t = cat.bosses.length;
+    return `<div class="card"><h2><a href="#/c/${cat.id}">${esc(cat.name)} ›</a></h2>
+      <div class="tw"><table class="grid"><thead><tr><th class="sl">メンバー</th>
+      ${cat.levels.map(l => `<th>${esc(l.name)}</th>`).join('')}<th>職業のべ</th></tr></thead><tbody>
+      ${members.map(m => {
+        let total = 0;
+        const cells = cat.levels.map(l => {
+          let n = 0;
+          cat.bosses.forEach(b => { const j = jobsOf(m, key(cat.id, b.id, l.id)).length; if (j) n++; total += j; });
+          return `<td>${prog(n, t)}</td>`;
+        }).join('');
+        return `<tr><td class="sl">${esc(m.name)}</td>${cells}<td>${total}</td></tr>`;
+      }).join('')}
+      </tbody></table></div><small>各難易度で「1職業以上クリアしたボス数 / ボス総数」。職業のべ＝クリアした職業の合計数。</small></div>`;
+  }).join('') || `<div class="card notice">コンテンツがありません。<a href="#/settings">設定</a>から追加してください。</div>`;
+}
+
+function renderCategory(cat) {
+  const { members, config } = state;
+  const ui = catUI(cat.id);
+  const lvs = ui.lv === 'all' ? cat.levels : cat.levels.filter(l => l.id === ui.lv);
+  if (ui.lv !== 'all' && !lvs.length) ui.lv = 'all';
+  if (!ui.member || !members.some(m => m.id === ui.member)) ui.member = members[0]?.id || null;
+  const J = jobInfo();
+  const toolbar = `<div class="toolbar">
+    <div class="seg"><button class="${ui.mode === 'member' ? 'on' : ''}" data-action="mode" data-cat="${cat.id}" data-v="member">メンバー一覧</button>
+    <button class="${ui.mode === 'job' ? 'on' : ''}" data-action="mode" data-cat="${cat.id}" data-v="job">職業別</button></div>
+    <div class="seg"><button class="sm ${ui.lv === 'all' ? 'on' : ''}" data-action="lv" data-cat="${cat.id}" data-v="all">全難易度</button>
+    ${cat.levels.map(l => `<button class="sm ${ui.lv === l.id ? 'on' : ''}" data-action="lv" data-cat="${cat.id}" data-v="${l.id}">${esc(l.name)}</button>`).join('')}</div>
+    ${ui.mode === 'job' ? `<select data-action-change="pickMember" data-cat="${cat.id}">${members.map(m => `<option value="${m.id}" ${m.id === ui.member ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select>` : ''}
+  </div>`;
+
+  if (!members.length) { $app.innerHTML = `<div class="card"><h2>${esc(cat.name)}</h2><div class="notice">メンバーがいません。<a href="#/settings">設定</a>から追加してください。</div></div>`; return; }
+  if (!cat.bosses.length || !cat.levels.length) { $app.innerHTML = `<div class="card"><h2>${esc(cat.name)}</h2><div class="notice">ボスまたは難易度が未登録です。<a href="#/settings">設定</a>から追加してください。</div></div>`; return; }
+
+  const single = lvs.length === 1;
+  const ncol = ui.mode === 'member' ? members.length + 1 : config.jobs.length + 1;
+  const rows = (cellFn) => cat.bosses.map(b => {
+    if (single) { const l = lvs[0]; return `<tr><td class="sl">${esc(b.name)} <small>${esc(l.name)}</small></td>${cellFn(b, l)}</tr>`; }
+    return `<tr class="group"><td colspan="${ncol}"><span>${esc(b.name)}</span></td></tr>` +
+      lvs.map(l => `<tr><td class="sl">${esc(l.name)}</td>${cellFn(b, l)}</tr>`).join('');
+  }).join('');
+
+  let table;
+  if (ui.mode === 'member') {
+    const cnt = m => cat.bosses.reduce((s, b) => s + lvs.filter(l => jobsOf(m, key(cat.id, b.id, l.id)).length).length, 0);
+    const tot = cat.bosses.length * lvs.length;
+    table = `<table class="grid"><thead><tr><th class="sl">ボス / 難易度</th>
+      ${members.map(m => `<th>${esc(m.name)}<small>${cnt(m)}/${tot}</small></th>`).join('')}</tr></thead><tbody>
+      ${rows((b, l) => members.map(m => {
+        const k = key(cat.id, b.id, l.id);
+        const js = jobsOf(m, k).map(id => J[id]).filter(Boolean).sort((a, c) => a.i - c.i);
+        return `<td class="cell" data-action="cell" data-m="${m.id}" data-k="${k}">${js.length ? `<div class="chips">${js.map(chip).join('')}</div>` : '<span class="empty">—</span>'}</td>`;
+      }).join(''))}
+      </tbody></table>`;
+  } else {
+    const m = members.find(x => x.id === ui.member);
+    table = `<table class="grid"><thead><tr><th class="sl">ボス / 難易度</th>
+      ${config.jobs.map(j => `<th title="${esc(j.name)}"><span class="jh">${esc(j.name)}</span></th>`).join('')}</tr></thead><tbody>
+      ${rows((b, l) => { const k = key(cat.id, b.id, l.id); const have = jobsOf(m, k);
+        return config.jobs.map(j => `<td class="jc ${have.includes(j.id) ? 'on' : ''}" data-action="tog" data-m="${m.id}" data-k="${k}" data-j="${j.id}">${have.includes(j.id) ? '✓' : ''}</td>`).join(''); })}
+      </tbody></table>`;
+  }
+  const hint = ui.mode === 'member' ? 'マスをタップすると、そのメンバーがクリアした職業を登録できます。' : 'マスをタップでクリア／未クリアを切り替えます。';
+  $app.innerHTML = `<div class="card"><h2>${esc(cat.name)}</h2>${toolbar}<div class="tw">${table}</div><small>${hint}</small></div>`;
+}
+
+function renderModal() {
+  const md = state.modal;
+  if (!md) { $modal.classList.add('hidden'); $modal.innerHTML = ''; return; }
+  const m = state.members.find(x => x.id === md.m);
+  const [c, b, l] = md.k.split('_');
+  const cat = state.config.categories.find(x => x.id === c);
+  const boss = cat?.bosses.find(x => x.id === b), lv = cat?.levels.find(x => x.id === l);
+  if (!m || !cat || !boss || !lv) { state.modal = null; return renderModal(); }
+  const have = jobsOf(m, md.k);
+  $modal.classList.remove('hidden');
+  $modal.innerHTML = `<div class="mbox"><h2>${esc(m.name)}</h2>
+    <div class="muted">${esc(cat.name)} ／ ${esc(boss.name)} ／ ${esc(lv.name)}</div>
+    <div class="jobgrid">${state.config.jobs.map(j => `<button class="${have.includes(j.id) ? 'on' : ''}" data-action="mjob" data-j="${j.id}">${have.includes(j.id) ? '✓ ' : ''}${esc(j.name)}</button>`).join('')}</div>
+    <div class="row" style="justify-content:space-between"><button class="danger" data-action="mclear">すべて解除</button><button class="primary" data-action="mclose">閉じる</button></div></div>`;
+}
+
+function renderSettings() {
+  if (!state.draft) { state.draft = clone(state.config); state.dirty = false; }
+  const d = state.draft, ms = state.members;
+  const share = store.mode === 'firebase'
+    ? `<p>このURLを共有すると、同じボードを全員で編集できます。</p>
+       <div class="row"><input class="grow" readonly value="${esc(location.origin + location.pathname + '?room=' + roomId)}"><button data-action="copyUrl">コピー</button></div>
+       <small>URLを知っている人は誰でも閲覧・編集できます。公開の場には貼らないでください。</small>`
+    : `<div class="notice">今はローカル保存モードです（このブラウザだけに保存）。<br>複数人で共有するには <code>firebase-config.js</code> に Firebase の設定を書いてください（README 参照）。</div>`;
+
+  const catHtml = d.categories.map((c, i) => `<div class="cat-edit">
+    <div class="row"><input class="grow" data-bind="cat.${i}.name" value="${esc(c.name)}" placeholder="コンテンツ名">
+      <button class="sm" data-action="catMove" data-i="${i}" data-v="-1">↑</button><button class="sm" data-action="catMove" data-i="${i}" data-v="1">↓</button>
+      <button class="sm danger" data-action="catDel" data-i="${i}">削除</button></div>
+    <div class="cols"><div><h3>難易度（左から順に表示）</h3>
+      ${c.levels.map((l, j) => `<div class="row"><input class="grow" data-bind="cat.${i}.levels.${j}.name" value="${esc(l.name)}">
+        <button class="sm" data-action="itemMove" data-list="levels" data-i="${i}" data-j="${j}" data-v="-1">↑</button><button class="sm" data-action="itemMove" data-list="levels" data-i="${i}" data-j="${j}" data-v="1">↓</button>
+        <button class="sm danger" data-action="itemDel" data-list="levels" data-i="${i}" data-j="${j}">✕</button></div>`).join('')}
+      <button class="sm" data-action="itemAdd" data-list="levels" data-i="${i}">＋ 難易度</button></div>
+    <div><h3>ボス</h3>
+      ${c.bosses.map((b, j) => `<div class="row"><input class="grow" data-bind="cat.${i}.bosses.${j}.name" value="${esc(b.name)}">
+        <button class="sm" data-action="itemMove" data-list="bosses" data-i="${i}" data-j="${j}" data-v="-1">↑</button><button class="sm" data-action="itemMove" data-list="bosses" data-i="${i}" data-j="${j}" data-v="1">↓</button>
+        <button class="sm danger" data-action="itemDel" data-list="bosses" data-i="${i}" data-j="${j}">✕</button></div>`).join('')}
+      <button class="sm" data-action="itemAdd" data-list="bosses" data-i="${i}">＋ ボス</button></div></div></div>`).join('');
+
+  const jobHtml = d.jobs.map((j, i) => `<div class="row"><input class="grow" data-bind="job.${i}.name" value="${esc(j.name)}" placeholder="職業名">
+    <input style="width:70px" data-bind="job.${i}.short" value="${esc(j.short)}" placeholder="略称">
+    <button class="sm" data-action="jobMove" data-i="${i}" data-v="-1">↑</button><button class="sm" data-action="jobMove" data-i="${i}" data-v="1">↓</button>
+    <button class="sm danger" data-action="jobDel" data-i="${i}">✕</button></div>`).join('');
+
+  const saveBar = `<div class="row"><button class="primary" data-action="saveConfig">設定を保存</button><button data-action="resetDraft">変更を破棄</button>
+    ${state.dirty ? '<span class="dirty">● 未保存の変更があります</span>' : '<span class="muted">保存済み</span>'}</div>`;
+
+  $app.innerHTML = `
+  <div class="card"><h2>共有</h2>${share}</div>
+  <div class="card"><h2>メンバー</h2>
+    ${ms.map((m, i) => `<div class="row"><input class="grow" data-action-change="renameMember" data-m="${m.id}" value="${esc(m.name)}">
+      <button class="sm" data-action="memMove" data-i="${i}" data-v="-1">↑</button><button class="sm" data-action="memMove" data-i="${i}" data-v="1">↓</button>
+      <button class="sm danger" data-action="memDel" data-m="${m.id}">削除</button></div>`).join('') || '<p class="muted">メンバーがいません。</p>'}
+    <div class="row"><input id="newMember" class="grow" placeholder="キャラ名・プレイヤー名"><button class="primary" data-action="addMember">追加</button></div>
+    <small>メンバーの変更はすぐに保存されます。</small></div>
+  <div class="card"><h2>ボード設定</h2>${saveBar}
+    <h3>サイト名</h3><div class="row"><input class="grow" data-bind="title" value="${esc(d.title)}"></div>
+    <h3>コンテンツ（1つずつ別ページになります）</h3>${catHtml}
+    <button data-action="catAdd">＋ コンテンツを追加</button>
+    <h3>職業</h3>${jobHtml}<button class="sm" data-action="jobAdd">＋ 職業</button>
+    <div style="margin-top:14px">${saveBar}</div>
+    <small>難易度やボスを削除しても、その記録は内部に残ります（同じ項目を戻せば復活します）。</small></div>
+  <div class="card"><h2>バックアップ</h2>
+    <div class="row"><button data-action="export">JSONで書き出し</button>
+    <label><button data-action="importPick">JSONを読み込み</button><input type="file" id="importFile" accept="application/json,.json" hidden></label></div>
+    <small>読み込みは現在のボードを丸ごと置き換えます。</small></div>`;
+}
+
+// ---------- 操作 ----------
+async function setJobs(mid, k, jobs) {
+  const m = state.members.find(x => x.id === mid); if (!m) return;
+  const order = state.config.jobs.map(j => j.id);
+  jobs = [...new Set(jobs)].sort((a, b) => order.indexOf(a) - order.indexOf(b));
+  m.clears = { ...(m.clears || {}) };
+  if (jobs.length) m.clears[k] = jobs; else delete m.clears[k];
+  render();
+  try { await store.setClear(mid, k, jobs); } catch (e) { toast('保存に失敗しました: ' + e.message); }
+}
+const markDirty = () => { if (!state.dirty) { state.dirty = true; renderSettings(); } };
+const move = (arr, i, v) => { const j = i + v; if (j < 0 || j >= arr.length) return false; [arr[i], arr[j]] = [arr[j], arr[i]]; return true; };
+const run = async (p, ok) => { try { await p; if (ok) toast(ok); } catch (e) { toast('エラー: ' + e.message); } };
+
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-action]'); if (!t) return;
+  const d = t.dataset, dr = state.draft;
+  const i = +d.i, j = +d.j, v = +d.v;
+  switch (d.action) {
+    case 'mode': catUI(d.cat).mode = d.v; render(); break;
+    case 'lv': catUI(d.cat).lv = d.v; render(); break;
+    case 'cell': state.modal = { m: d.m, k: d.k }; renderModal(); break;
+    case 'mjob': { const m = state.members.find(x => x.id === state.modal.m); const cur = jobsOf(m, state.modal.k);
+      await setJobs(m.id, state.modal.k, cur.includes(d.j) ? cur.filter(x => x !== d.j) : [...cur, d.j]); break; }
+    case 'mclear': await setJobs(state.modal.m, state.modal.k, []); break;
+    case 'mclose': state.modal = null; renderModal(); break;
+    case 'tog': { const m = state.members.find(x => x.id === d.m); const cur = jobsOf(m, d.k);
+      await setJobs(d.m, d.k, cur.includes(d.j) ? cur.filter(x => x !== d.j) : [...cur, d.j]); break; }
+    case 'addMember': { const inp = document.getElementById('newMember'); const name = inp.value.trim(); if (!name) return;
+      inp.value = ''; await run(store.addMember(name), `${name} を追加しました`); break; }
+    case 'memMove': { const ms = state.members, k2 = i + v; if (k2 < 0 || k2 >= ms.length) return;
+      const a = ms[i], b = ms[k2]; let oa = a.order ?? i, ob = b.order ?? k2; if (oa === ob) ob = oa + v;
+      await run(Promise.all([store.updateMember(a.id, { order: ob }), store.updateMember(b.id, { order: oa })])); break; }
+    case 'memDel': { const m = state.members.find(x => x.id === d.m);
+      if (m && confirm(`${m.name} と、その記録をすべて削除します。よろしいですか？`)) await run(store.deleteMember(m.id), '削除しました'); break; }
+    case 'catAdd': dr.categories.push({ id: uid(), name: '新しいコンテンツ', levels: L('I'), bosses: [] }); state.dirty = true; renderSettings(); break;
+    case 'catDel': if (confirm(`「${dr.categories[i].name}」を削除しますか？（保存するまで確定しません）`)) { dr.categories.splice(i, 1); state.dirty = true; renderSettings(); } break;
+    case 'catMove': if (move(dr.categories, i, v)) { state.dirty = true; renderSettings(); } break;
+    case 'itemAdd': { const list = dr.categories[i][d.list]; list.push({ id: uid(), name: d.list === 'levels' ? '新難易度' : '新しいボス' }); state.dirty = true; renderSettings(); break; }
+    case 'itemDel': dr.categories[i][d.list].splice(j, 1); state.dirty = true; renderSettings(); break;
+    case 'itemMove': if (move(dr.categories[i][d.list], j, v)) { state.dirty = true; renderSettings(); } break;
+    case 'jobAdd': dr.jobs.push({ id: uid(), name: '新職業', short: '新' }); state.dirty = true; renderSettings(); break;
+    case 'jobDel': if (confirm(`職業「${dr.jobs[i].name}」を削除しますか？`)) { dr.jobs.splice(i, 1); state.dirty = true; renderSettings(); } break;
+    case 'jobMove': if (move(dr.jobs, i, v)) { state.dirty = true; renderSettings(); } break;
+    case 'saveConfig': {
+      const c = clone(dr); c.title = (c.title || '').trim() || 'DQX 攻略進捗ボード';
+      await run(store.saveConfig(c).then(() => { state.dirty = false; state.draft = null; render(); }), '設定を保存しました'); break; }
+    case 'resetDraft': state.draft = null; state.dirty = false; renderSettings(); break;
+    case 'copyUrl': { const inp = t.previousElementSibling; try { await navigator.clipboard.writeText(inp.value); toast('コピーしました'); } catch { inp.select(); } break; }
+    case 'export': {
+      const blob = new Blob([JSON.stringify({ app: 'dqx-progress-board', version: 1, config: state.config, members: state.members }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `dqx-progress-${new Date().toISOString().slice(0, 10)}.json`; a.click(); URL.revokeObjectURL(a.href); break; }
+    case 'importPick': document.getElementById('importFile').click(); break;
+    case 'createRoom': location.search = '?room=' + roomIdGen(); break;
+    case 'joinRoom': { const v2 = document.getElementById('joinId').value.trim().replace(/.*room=/, '');
+      if (!/^[A-Za-z0-9_-]{8,40}$/.test(v2)) return toast('ボードIDが正しくありません'); location.search = '?room=' + v2; break; }
+  }
+});
+
+document.addEventListener('input', e => {
+  const t = e.target, b = t.dataset.bind; if (!b || !state.draft) return;
+  const p = b.split('.'); let o = state.draft;
+  const map = { cat: 'categories', job: 'jobs' };
+  for (let n = 0; n < p.length - 1; n++) o = o[map[p[n]] || p[n]];
+  o[p[p.length - 1]] = t.value;
+  markDirty();
+});
+
+document.addEventListener('change', async e => {
+  const t = e.target;
+  if (t.id === 'importFile' && t.files[0]) {
+    try {
+      const data = JSON.parse(await t.files[0].text());
+      if (!data.config || !Array.isArray(data.members)) throw new Error('形式が違います');
+      if (confirm('現在のボードを読み込んだ内容で置き換えます。よろしいですか？')) { await store.importAll(data); state.draft = null; toast('読み込みました'); render(); }
+    } catch (err) { toast('読み込み失敗: ' + err.message); }
+    t.value = ''; return;
+  }
+  const a = t.dataset.actionChange;
+  if (a === 'pickMember') { catUI(t.dataset.cat).member = t.value; render(); }
+  if (a === 'renameMember') { const name = t.value.trim(); if (name) await run(store.updateMember(t.dataset.m, { name })); }
+});
+
+document.addEventListener('focusout', () => setTimeout(() => { if (state.pending && !editing()) { state.pending = false; render(); } }, 0));
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && state.modal) { state.modal = null; renderModal(); }
+  if (e.key === 'Enter' && e.target.id === 'newMember') document.querySelector('[data-action="addMember"]').click();
+  if (e.key === 'Enter' && e.target.id === 'joinId') document.querySelector('[data-action="joinRoom"]').click();
+});
+$modal.addEventListener('click', e => { if (e.target === $modal) { state.modal = null; renderModal(); } });
+window.addEventListener('hashchange', () => { state.modal = null; if (route().page !== 'settings' && !state.dirty) state.draft = null; render(); renderModal(); window.scrollTo(0, 0); });
+
+function renderLanding() {
+  $top.innerHTML = `<div class="bar"><span class="brand">DQX 攻略進捗ボード</span></div>`;
+  $app.innerHTML = `<div class="card landing"><h2>ボードを選ぶ</h2>
+    <p class="muted">新しく作ると専用URLが発行されます。そのURLを仲間に共有してください。</p>
+    <div class="row"><button class="primary" data-action="createRoom">新しいボードを作る</button></div>
+    <h3>共有されたボードを開く</h3>
+    <div class="row"><input id="joinId" class="grow" placeholder="URL またはボードID"><button data-action="joinRoom">開く</button></div></div>`;
+}
+
+// ---------- 起動 ----------
+(async () => {
+  try {
+    const cfg = window.FIREBASE_CONFIG;
+    if (cfg && cfg.apiKey) {
+      roomId = new URLSearchParams(location.search).get('room');
+      if (!roomId || !/^[A-Za-z0-9_-]{8,40}$/.test(roomId)) return renderLanding();
+      store = await createFirebaseStore(cfg, roomId);
+    } else {
+      store = createLocalStore();
+    }
+    store.subscribe(d => {
+      state.config = d.config; state.members = d.members;
+      if (editing()) { state.pending = true; return; }
+      render(); if (state.modal) renderModal();
+    });
+  } catch (e) {
+    console.error(e);
+    $app.innerHTML = `<div class="card notice">起動に失敗しました：${esc(e.message)}<br><small>Firebase の設定とセキュリティルールを確認してください。</small></div>`;
+  }
+})();
+</script>
+</body>
+</html>
