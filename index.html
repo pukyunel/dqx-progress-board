@@ -91,6 +91,12 @@ small{color:var(--muted)}
 .tag{font-size:11px;border-radius:4px;padding:0 6px;background:#e9f8f0;color:#17704a;border:1px solid #a8dcc0;margin-left:4px}
 .who>button{justify-self:end;align-self:start}
 @media(max-width:560px){.who{grid-template-columns:1fr auto}.who>button{grid-column:2;grid-row:1}.who .chips,.who .note{grid-column:1/-1}}
+.lvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin:12px 0}
+.lvin{display:flex;align-items:center;justify-content:space-between;gap:6px;border:1px solid var(--line);border-radius:8px;padding:5px 6px 5px 8px;background:var(--panel2);font-size:13px}
+.lvin span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lvin input{width:64px;text-align:right}
+.sortable{cursor:pointer}.sortable:hover{background:var(--hover)!important}.sorted{background:#dfe8ff!important;color:var(--accent)}
+.lvn{margin-left:3px;padding-left:3px;border-left:1px solid #ffffff88;font-weight:700}
 </style>
 <!-- Firebase の設定（未設定ならこのブラウザ内だけに保存するローカルモードで動きます） -->
 <script src="firebase-config.js"></script>
@@ -157,7 +163,7 @@ function createLocalStore() {
       if (jobs.length) m.clears[k] = jobs; else delete m.clears[k];
       save();
     },
-    async importAll(d) { data = { config: d.config, members: d.members.map(m => ({ id: m.id || uid(), name: m.name, order: m.order ?? Date.now(), clears: m.clears || {}, wishes: m.wishes || [] })) }; save(); }
+    async importAll(d) { data = { config: d.config, members: d.members.map(m => ({ id: m.id || uid(), name: m.name, order: m.order ?? Date.now(), clears: m.clears || {}, wishes: m.wishes || [], levels: m.levels || {} })) }; save(); }
   };
 }
 
@@ -191,7 +197,7 @@ async function createFirebaseStore(cfg, roomId) {
       const b = fs.writeBatch(db);
       b.set(roomRef, { config: d.config }, { merge: true });
       members.forEach(m => b.delete(mref(m.id)));
-      d.members.forEach(m => b.set(mref(m.id || uid()), { name: m.name, order: m.order ?? Date.now(), clears: m.clears || {}, wishes: m.wishes || [] }));
+      d.members.forEach(m => b.set(mref(m.id || uid()), { name: m.name, order: m.order ?? Date.now(), clears: m.clears || {}, wishes: m.wishes || [], levels: m.levels || {} }));
       await b.commit();
     }
   };
@@ -220,7 +226,42 @@ function render() {
   if (r.page === 'c') { const cat = state.config.categories.find(c => c.id === r.id); if (cat) { renderCategory(cat); renderModal(); return; } }
   if (r.page === 'settings') { renderSettings(); return; }
   if (r.page === 'wish') { renderWish(); return; }
+  if (r.page === 'levels') { renderLevels(); return; }
   renderHome();
+}
+
+// ---------- 職業レベル ----------
+const lvOf = (m, jid) => (m.levels && m.levels[jid]) || 0;
+function renderLevels() {
+  const { config, members } = state;
+  if (!members.length) { $app.innerHTML = `<div class="card notice">まだメンバーがいません。<a href="#/settings">設定</a>からメンバーを追加してください。</div>`; return; }
+  if (!members.some(m => m.id === state.lvMember)) { state.lvMember = members[0].id; state.lvDraft = null; }
+  const me = members.find(m => m.id === state.lvMember);
+  const dr = (state.lvDraft ??= { ...(me.levels || {}) });
+  const J = jobInfo();
+
+  const editor = `<div class="card"><h2>📊 自分の職業レベルを登録</h2>
+    <div class="row"><select data-action-change="lvMember">${members.map(m => `<option value="${m.id}" ${m.id === me.id ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select>
+      <button class="primary" data-action="lvSave">保存する</button>
+      ${state.lvDirty ? '<span class="dirty">● 未保存</span>' : ''}</div>
+    <div class="lvgrid">${config.jobs.map(j => `<label class="lvin"><span title="${esc(j.name)}">${esc(j.name)}</span>
+      <input type="number" inputmode="numeric" min="0" max="999" data-lvjob="${j.id}" value="${dr[j.id] || ''}" placeholder="—"></label>`).join('')}</div>
+    <small>空欄は「未設定」になります。入力したら「保存する」を押してください。</small></div>`;
+
+  // 一覧
+  let max = 1; members.forEach(m => config.jobs.forEach(j => { max = Math.max(max, lvOf(m, j.id)); }));
+  const sortJ = state.lvSort;
+  const rows = [...members];
+  if (sortJ) rows.sort((a, b) => lvOf(b, sortJ) - lvOf(a, sortJ));
+  const cellStyle = v => { if (!v) return ''; const t = Math.min(1, v / max); return `style="background:hsl(145 55% ${96 - t * 34}%);${t > 0.85 ? 'font-weight:700' : ''}"`; };
+  const table = `<table class="grid"><thead><tr><th class="sl">メンバー</th>
+    ${config.jobs.map(j => `<th class="sortable ${sortJ === j.id ? 'sorted' : ''}" data-action="lvSort" data-j="${j.id}" title="${esc(j.name)}（クリックで並べ替え）"><span class="jh">${esc(j.name)}</span></th>`).join('')}</tr></thead><tbody>
+    ${rows.map(m => `<tr><td class="sl">${esc(m.name)}</td>${config.jobs.map(j => { const v = lvOf(m, j.id); return `<td ${cellStyle(v)}>${v || '<span class="empty">—</span>'}</td>`; }).join('')}</tr>`).join('')}
+    </tbody></table>`;
+
+  $app.innerHTML = editor + `<div class="card"><h2>みんなの職業レベル</h2>
+    ${sortJ ? `<div class="row"><small>${esc(J[sortJ]?.name || '')} のレベル順</small><button class="sm" data-action="lvSort" data-j="">並べ替えを解除</button></div>` : ''}
+    <div class="tw">${table}</div><small>職業名をクリックすると、その職業のレベルが高い順に並べ替えます。色が濃いほど高レベルです。</small></div>`;
 }
 
 // ---------- やりたいボード ----------
@@ -288,7 +329,8 @@ function renderWish() {
       ${g.items.map(({ m, w }) => {
         const cleared = jobsOf(m, gk).length;
         return `<div class="who"><div><b>${esc(m.name)}</b>${cleared ? '<span class="tag">クリア済</span>' : ''}<br><small>${fmt(w.at)}</small></div>
-        <div class="chips">${w.jobs.map(id => J[id]).filter(Boolean).sort((a, b) => a.i - b.i).map(chip).join('')}</div>
+        <div class="chips">${w.jobs.map(id => J[id]).filter(Boolean).sort((a, b) => a.i - b.i).map(j => { const v = lvOf(m, j.id);
+          return `<span class="chip" style="background:${j.color}" title="${esc(j.name)}${v ? ' Lv' + v : ''}">${esc(j.short || j.name)}${v ? `<span class="lvn">${v}</span>` : ''}</span>`; }).join('')}</div>
         <button class="sm danger" data-action="wishDel" data-m="${m.id}" data-id="${w.id}" title="取り消す">✕</button>
         ${w.note ? `<div class="note">💬 ${esc(w.note)}</div>` : ''}</div>`;
       }).join('')}</div>`;
@@ -307,6 +349,7 @@ function renderTop(r) {
     <span class="badge ${store.mode}">${store.mode === 'firebase' ? '共有中 · ' + esc(roomId) : 'ローカル保存（共有なし）'}</span></div>
     <nav class="tabs"><a href="#/" class="${r.page === 'home' ? 'on' : ''}">ホーム</a>
     <a href="#/wish" class="${r.page === 'wish' ? 'on' : ''}">🙋 やりたい</a>
+    <a href="#/levels" class="${r.page === 'levels' ? 'on' : ''}">📊 職業Lv</a>
     ${c.categories.map(x => `<a href="#/c/${x.id}" class="${r.page === 'c' && r.id === x.id ? 'on' : ''}">${esc(x.name)}</a>`).join('')}
     <a href="#/settings" class="${r.page === 'settings' ? 'on' : ''}">⚙ 設定</a></nav>`;
 }
@@ -483,6 +526,12 @@ document.addEventListener('click', async e => {
     case 'wfJob': { const f = state.wf; f.jobs = f.jobs.includes(d.j) ? f.jobs.filter(x => x !== d.j) : [...f.jobs, d.j]; renderWish(); break; }
     case 'wfAll': state.wf.jobs = d.v === '1' ? state.config.jobs.map(j => j.id) : []; renderWish(); break;
     case 'wishFilter': state.wishFilter = d.v; renderWish(); break;
+    case 'lvSort': state.lvSort = state.lvSort === d.j ? '' : d.j; renderLevels(); break;
+    case 'lvSave': {
+      const m = state.members.find(x => x.id === state.lvMember); if (!m) return;
+      const lv = {}; Object.entries(state.lvDraft || {}).forEach(([k, v]) => { v = parseInt(v, 10); if (v > 0 && v < 1000 && state.config.jobs.some(j => j.id === k)) lv[k] = v; });
+      m.levels = lv; state.lvDraft = null; state.lvDirty = false; render();
+      await run(store.updateMember(m.id, { levels: lv }), '保存しました'); break; }
     case 'wishAdd': {
       const f = state.wf, m = state.members.find(x => x.id === f.m); if (!m) return;
       if (!f.jobs.length) return toast('参加できる職業を1つ以上選んでください');
@@ -532,6 +581,11 @@ document.addEventListener('click', async e => {
 document.addEventListener('input', e => {
   const t = e.target;
   if (t.id === 'wfNote' && state.wf) { state.wf.note = t.value; return; }
+  if (t.dataset.lvjob && state.lvDraft) {
+    state.lvDraft[t.dataset.lvjob] = t.value;
+    if (!state.lvDirty) { state.lvDirty = true; const r = t.closest('.card').querySelector('.row'); if (r && !r.querySelector('.dirty')) r.insertAdjacentHTML('beforeend', '<span class="dirty">● 未保存</span>'); }
+    return;
+  }
   const b = t.dataset.bind; if (!b || !state.draft) return;
   const p = b.split('.'); let o = state.draft;
   const map = { cat: 'categories', job: 'jobs' };
@@ -552,6 +606,10 @@ document.addEventListener('change', async e => {
   }
   const a = t.dataset.actionChange;
   if (a === 'pickMember') { catUI(t.dataset.cat).member = t.value; render(); }
+  if (a === 'lvMember') {
+    if (state.lvDirty && !confirm('保存していない変更があります。破棄して切り替えますか？')) { t.value = state.lvMember; return; }
+    state.lvMember = t.value; state.lvDraft = null; state.lvDirty = false; renderLevels();
+  }
   if (a === 'wf') {
     const f = state.wf; f[t.dataset.f] = t.value;
     if (t.dataset.f === 'cat') { f.boss = ''; f.lv = ''; wishForm(); }

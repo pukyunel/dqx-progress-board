@@ -1,7 +1,6 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // ===== DQX 攻略進捗ボード =====
     // ボード（ルーム）: URL の ?room=xxxx を知っている人だけがアクセスできる想定
     match /rooms/{roomId} {
       allow get: if roomId.size() >= 8;
@@ -12,36 +11,11 @@ service cloud.firestore {
 
       match /members/{memberId} {
         allow read: if roomId.size() >= 8;
-        allow create, update: if request.resource.data.keys().hasOnly(['name', 'order', 'clears', 'wishes'])
+        allow create, update: if request.resource.data.keys().hasOnly(['name', 'order', 'clears', 'wishes', 'levels'])
           && request.resource.data.name is string
           && request.resource.data.name.size() <= 40;
         allow delete: if true;
       }
-    }
-
-    // ===== ソロ討伐メモ（誰でも閲覧・編集できる） =====
-    match /soloBosses/{bossId} {
-      allow read: if true;
-      allow create, update: if request.resource.data.keys().hasOnly(['name', 'cat', 'order', 'updatedAt'])
-        && request.resource.data.name is string
-        && request.resource.data.name.size() <= 60
-        && request.resource.data.cat in ['coin', 'hard', 'other'];
-      allow delete: if true;
-    }
-
-    match /soloComps/{compId} {
-      allow read: if true;
-      allow create, update: if request.resource.data.keys().hasOnly(['bossId', 'title', 'status', 'me', 'sup', 'memo', 'order', 'updatedAt'])
-        && request.resource.data.bossId is string
-        && request.resource.data.title is string
-        && request.resource.data.title.size() <= 80
-        && request.resource.data.status in ['wip', 'ok']
-        && request.resource.data.me is map
-        && request.resource.data.sup is list
-        && request.resource.data.sup.size() <= 3
-        && request.resource.data.memo is string
-        && request.resource.data.memo.size() <= 4000;
-      allow delete: if true;
     }
   }
 }
