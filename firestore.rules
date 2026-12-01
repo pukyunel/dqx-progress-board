@@ -12,7 +12,7 @@ service cloud.firestore {
 
       match /members/{memberId} {
         allow read: if roomId.size() >= 8;
-        allow create, update: if request.resource.data.keys().hasOnly(['name', 'order', 'clears', 'wishes'])
+        allow create, update: if request.resource.data.keys().hasOnly(['name', 'order', 'clears', 'wishes', 'levels'])
           && request.resource.data.name is string
           && request.resource.data.name.size() <= 40;
         allow delete: if true;
